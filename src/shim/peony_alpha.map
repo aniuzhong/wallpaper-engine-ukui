@@ -1,0 +1,10 @@
+/* ABI 导出：供符号介入（interposition）使用，并非公共 API。 */
+{
+  global:
+    _ZN7QPixmapC1ERK7QStringPKc6QFlagsIN2Qt19ImageConversionFlagEE;
+    _ZN7QPixmapC2ERK7QStringPKc6QFlagsIN2Qt19ImageConversionFlagEE;
+    xcb_change_property;
+    XChangeProperty;
+  local:
+    *;
+};
