@@ -68,6 +68,55 @@ set_target_properties(wallpaper-engine-ukui PROPERTIES
     OUTPUT_NAME "wallpaper-engine-ukui"
 )
 
+# 拦截层通过 LD_PRELOAD 注入 peony-qt-desktop。它不是可供链接的库：
+# 构建时需要 Qt 头文件，但必须在宿主进程中解析 Qt 符号，不能依赖自己的
+# Qt 库。
+add_library(peony-alpha MODULE
+    src/shim/peony_alpha.cpp
+    src/shim/desktop_click_forwarder.cpp
+    src/shim/pixmap_hook.cpp
+    src/shim/x11_property_hook.cpp
+    src/shim/log.cpp
+)
+
+find_package(X11 REQUIRED)
+
+target_include_directories(peony-alpha PRIVATE
+    ${Qt5Core_INCLUDE_DIRS}
+    ${Qt5Gui_INCLUDE_DIRS}
+    ${Qt5Widgets_INCLUDE_DIRS}
+    ${X11_INCLUDE_DIR}
+    ${XCB_INCLUDE_DIRS}
+)
+
+target_compile_options(peony-alpha PRIVATE
+    -O2
+    -Wall
+    -Wformat=2
+    -fvisibility=hidden
+)
+
+target_link_libraries(peony-alpha PRIVATE
+    ${X11_LIBRARIES}
+    ${XCB_LIBRARIES}
+    Threads::Threads
+    ${CMAKE_DL_LIBS}
+)
+
+target_link_options(peony-alpha PRIVATE
+    "LINKER:--version-script=${CMAKE_CURRENT_SOURCE_DIR}/src/shim/peony_alpha.map"
+)
+
+set_target_properties(peony-alpha PROPERTIES
+    PREFIX ""
+    OUTPUT_NAME "peony-alpha"
+    NO_SONAME TRUE
+)
+
 install(TARGETS wallpaper-engine-ukui
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+install(TARGETS peony-alpha
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/wallpaper-engine-ukui
 )
