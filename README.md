@@ -44,6 +44,8 @@ build/wallpaper-engine-ukui
 build/peony-alpha.so
 ```
 
+默认安装前缀为 `/opt/wallpaper-engine-ukui`。发布包由 `scripts/release.sh` 生成。
+
 可选：在编译时指定默认引擎路径。
 
 ```bash
@@ -123,9 +125,9 @@ After=graphical-session.target
 [Service]
 Type=simple
 Environment=LWE_BIN=/path/to/linux-wallpaperengine
-ExecStart=/usr/local/bin/wallpaper-engine-ukui --screen-root DP-0 \
+ExecStart=/opt/wallpaper-engine-ukui/bin/wallpaper-engine-ukui --screen-root DP-0 \
   --bg /path/to/wallpaper --scaling fill --fps 30 --silent
-ExecStopPost=/usr/local/bin/wallpaper-engine-ukui --restore
+ExecStopPost=/opt/wallpaper-engine-ukui/bin/wallpaper-engine-ukui --restore
 Restart=on-failure
 RestartSec=2
 KillMode=mixed
